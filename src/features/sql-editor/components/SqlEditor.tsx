@@ -1,5 +1,5 @@
 import MonacoEditor, { type Monaco } from '@monaco-editor/react'
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { format } from 'sql-formatter';
 import Toolbar from './Toolbar';
 import { useTheme } from '../../../shared/providers/ThemeProvider';
@@ -12,10 +12,12 @@ interface SQLEditorInterface {
     fontSize: number
 }
 
-const SqlEditor = ({ language = 'sql', value = '', width = '100%', height = '100%', fontSize = 14 }: SQLEditorInterface) => {
+const SqlEditor = ({ language = 'sql', value = '', width = '100%', height = '100%' }: SQLEditorInterface) => {
 
     const editorRef = useRef(null);
     const { theme: currentTheme } = useTheme();
+
+    const [fontSize, setFontSize] = useState(14);
 
     const handleEditorBeforeMount = (monaco: Monaco) => {
         // 1. Register custom autocompletions (IntelliSense)
@@ -66,8 +68,14 @@ const SqlEditor = ({ language = 'sql', value = '', width = '100%', height = '100
         console.log("Query:", editorRef.current?.getValue());
     };
 
-    return <div className="flex flex-col h-full w-full p-6">
-        <Toolbar handleFormatButtonClick={handleFormatButtonClick} runQuery={handleRunQuery} />
+
+    return <div className="flex flex-col h-full w-full p-6 gap-0.5">
+        <Toolbar 
+          handleFormatButtonClick={handleFormatButtonClick} 
+          runQuery={handleRunQuery} 
+          updateFontSize={(newSize: number) => setFontSize(newSize)}
+          fontSize={fontSize}
+        />
         <MonacoEditor
             language={language}
             theme={currentTheme === 'dark' ? 'vs-dark' : ''}
