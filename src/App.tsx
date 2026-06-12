@@ -1,15 +1,14 @@
 import './App.css'
+import Navbar from './features/navbar'
 import SqlEditor from './features/sql-editor/components/SqlEditor'
 
 function App() {
 
   return (
     <>
-      <h1 className='text-3xl'>
-        DuckQL - Explore with DuckDB-Wasm
-      </h1>
+      <Navbar />
       <main>
-        <SqlEditor language={'sql'} theme={'dark'} value={''} height={'500px'} width={'680px'} fontSize={14} />
+        <SqlEditor language={'sql'} theme={'dark'} value={''} height={'400px'} width={'100%'} fontSize={14} />
       </main>
     </>
   )

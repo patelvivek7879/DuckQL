@@ -2,19 +2,20 @@ import MonacoEditor, { type Monaco } from '@monaco-editor/react'
 import { useRef } from 'react';
 import { format } from 'sql-formatter';
 import Toolbar from './Toolbar';
+import { useTheme } from '../../../shared/providers/ThemeProvider';
 
 interface SQLEditorInterface {
     language: 'sql',
-    theme: 'light' | 'dark',
     value: string,
     height: string | number,
     width: string | number
     fontSize: number
 }
 
-const SqlEditor = ({ language = 'sql', theme = 'light', value = '', width = '100%', height = '100%', fontSize = 14 }: SQLEditorInterface) => {
+const SqlEditor = ({ language = 'sql', value = '', width = '100%', height = '100%', fontSize = 14 }: SQLEditorInterface) => {
 
-    const editorRef = useRef(null)
+    const editorRef = useRef(null);
+    const { theme: currentTheme } = useTheme();
 
     const handleEditorBeforeMount = (monaco: Monaco) => {
         // 1. Register custom autocompletions (IntelliSense)
@@ -61,12 +62,15 @@ const SqlEditor = ({ language = 'sql', theme = 'light', value = '', width = '100
         }
     }
 
+    const handleRunQuery = () => {
+        console.log("Query:", editorRef.current?.getValue());
+    };
 
-    return <div>
-        <Toolbar handleFormatButtonClick={handleFormatButtonClick} />
+    return <div className="flex flex-col h-full w-full p-6">
+        <Toolbar handleFormatButtonClick={handleFormatButtonClick} runQuery={handleRunQuery} />
         <MonacoEditor
             language={language}
-            theme={theme === 'dark' ? "vs-dark" : theme}
+            theme={currentTheme === 'dark' ? 'vs-dark' : ''}
             value={value}
             width={width}
             height={height}
@@ -78,6 +82,14 @@ const SqlEditor = ({ language = 'sql', theme = 'light', value = '', width = '100
                 },
                 fontSize: fontSize,
                 automaticLayout: true,
+                formatOnPaste: true,
+                formatOnType: true,
+                // Minimizes the lanes allocated for the overview ruler
+                overviewRulerLanes: 0,
+                // Removes the border around the overview ruler
+                overviewRulerBorder: false,
+                // Prevents the cursor position from flashing in the overview ruler
+                hideCursorInOverviewRuler: true,
             }}
         />
     </div>

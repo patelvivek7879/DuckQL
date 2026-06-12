@@ -1,19 +1,16 @@
-import { TextInitial } from "lucide-react";
-import { Button } from "../../../shared/ui/button";
+import RunButton from "./RunButton";
+import FormatButton from "./FormatButton";
 
 interface ToolbarInterface {
     handleFormatButtonClick: () => void
+    runQuery: () => void
 }
 
-const FormatButton = ({onClickFn}: {onClickFn: () => void}) =>{
-    return <Button onClick={onClickFn}><TextInitial /></Button>
-}
-
-const Toolbar = ({handleFormatButtonClick}: ToolbarInterface) =>{
-
-        return <div>
-            <FormatButton onClickFn={handleFormatButtonClick}/>
-        </div>
+const Toolbar = ({ handleFormatButtonClick, runQuery }: ToolbarInterface) => {
+    return <div className="flex justify-end items-center gap-2 px-4">
+        <RunButton onClick={runQuery} />
+        <FormatButton onClickFn={handleFormatButtonClick} />
+    </div>
 }
 
 export default Toolbar;
