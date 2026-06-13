@@ -2,7 +2,7 @@ import MonacoEditor, { type Monaco } from '@monaco-editor/react'
 import { useRef, useState } from 'react';
 import { format } from 'sql-formatter';
 import Toolbar from './Toolbar';
-import { useTheme } from '../../../shared/providers/ThemeProvider';
+import { useTheme } from '../../../providers/ThemeProvider';
 
 interface SQLEditorInterface {
     language: 'sql',

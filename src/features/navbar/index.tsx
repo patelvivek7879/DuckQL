@@ -1,7 +1,7 @@
 import { MoonIcon, SunIcon } from "lucide-react";
 import { Toggle } from "../../shared/ui/toggle";
 import { Button } from "../../shared/ui/button";
-import { useTheme } from "../../shared/providers/ThemeProvider";
+import { useTheme } from "../../providers/ThemeProvider";
 
 const Navbar = () => {
     const { theme, toggleTheme } = useTheme();
