@@ -129,3 +129,36 @@
     @apply font-sans;
     }
 }
+
+/* Fit the upload landing page into the space below the navbar. */
+#root:has(.landing-page) {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+#root:has(.landing-page) > header {
+  flex-shrink: 0;
+}
+.landing-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 1rem;
+}
+.landing-page > * { flex-shrink: 0; }
+@media (max-height: 740px) {
+  .landing-page h1 { font-size: 2.25rem; margin-block: .5rem; }
+  .landing-page > p { margin-block: .5rem; font-size: .875rem; }
+  .landing-page > div { min-height: 0; padding: 1rem; gap: .5rem; }
+}
+@media (max-height: 480px) {
+  .landing-page { padding-block: .5rem; }
+  .landing-page h1 { font-size: 1.5rem; line-height: 1.1; }
+  .landing-page > span, .landing-page > p:not([role]) { display: none; }
+  .landing-page > div { padding: .5rem; gap: .25rem; }
+}
+
+#root:has(.explorer) { height: 100dvh; min-height: 0; overflow: hidden; }
+#root:has(.explorer) > header { flex-shrink: 0; }

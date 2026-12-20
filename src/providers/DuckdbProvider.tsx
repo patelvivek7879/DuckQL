@@ -112,7 +112,7 @@ const useDuckdb = () => {
         const fileName = Object.values(result?.toArray()?.[0])?.[0]
         const viewName = (fileName as string)?.split(".")?.[0];
         try {
-            connection.query(`CREATE OR REPLACE VIEW '${viewName}' AS select * from '${fileName}'`);
+           await connection.query(`CREATE OR REPLACE VIEW "${viewName}" AS select * from '${fileName}'`);
         } catch (e) {
             toast((e as any)?.message)
         }
@@ -129,6 +129,7 @@ const useDuckdb = () => {
 
     return {
         getSchema,
+        connection,
         runQuery,
         db,
     }

@@ -4,6 +4,7 @@ import { format } from 'sql-formatter';
 import Toolbar from './Toolbar';
 import { useTheme } from '../../../providers/ThemeProvider';
 import { useDuckdb } from '../../../providers/DuckdbProvider';
+import ResultTableView from '../../query-results/ResultTableView';
 
 interface SQLEditorInterface {
     language: 'sql',
@@ -13,14 +14,14 @@ interface SQLEditorInterface {
     fontSize: number
 }
 
-const SqlEditor = ({ language = 'sql', value = '', width = '100%', height = '100%' }: SQLEditorInterface) => {
+const SqlEditor = ({ language = 'sql', value = '', width = '100%', height: _height = '100%' }: SQLEditorInterface) => {
 
     const editorRef = useRef<any>(null);
     const { theme: currentTheme } = useTheme();
     const {runQuery} = useDuckdb();
 
     const [fontSize, setFontSize] = useState(14);
-
+    const [result, setResult] = useState<any>(null);
     const handleEditorBeforeMount = (monaco: Monaco) => {
         // 1. Register custom autocompletions (IntelliSense)
         monaco.languages.registerCompletionItemProvider('sql', {
@@ -56,8 +57,14 @@ const SqlEditor = ({ language = 'sql', value = '', width = '100%', height = '100
     }
 
     // Triggered when the editor mounts to the DOM
-    const handleEditorDidMount = (editor: any, monaco: any) => {
+    const handleEditorDidMount = (editor: any, monaco: Monaco) => {
         editorRef.current = editor;
+        editor.addAction({
+            id: 'duckql.run-query',
+            label: 'Run SQL query',
+            keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter],
+            run: () => handleRunQuery(),
+        });
     }
 
     const handleFormatButtonClick = () => {
@@ -69,20 +76,22 @@ const SqlEditor = ({ language = 'sql', value = '', width = '100%', height = '100
     const handleRunQuery = async () => {
         const query = (editorRef.current as any)?.getValue()
         const result = await runQuery(query as string)
+        setResult(result);
     };
 
 
-    return <div className="flex flex-col h-full w-full p-6 gap-0.5">
+    return <div className="flex flex-col h-full min-h-0 min-w-0 w-full p-4 gap-2">
         <Toolbar 
           handleFormatButtonClick={handleFormatButtonClick} 
           runQuery={handleRunQuery} 
         />
+        <div className="shrink-0 h-[35%] min-h-24 overflow-hidden">
         <MonacoEditor
             language={language}
             theme={currentTheme === 'dark' ? 'vs-dark' : ''}
             value={value}
             width={width}
-            height={height}
+            height="100%"
             beforeMount={handleEditorBeforeMount}
             onMount={handleEditorDidMount}
             options={{
@@ -96,12 +105,14 @@ const SqlEditor = ({ language = 'sql', value = '', width = '100%', height = '100
                 // Minimizes the lanes allocated for the overview ruler
                 overviewRulerLanes: 0,
                 // Removes the border around the overview ruler
-                overviewRulerBorder: false,
+                // overviewRulerBorder: false,
                 // Prevents the cursor position from flashing in the overview ruler
                 hideCursorInOverviewRuler: true,
             }}
         />
-    </div>
+        </div>
+        <ResultTableView data={result || []} />
+    </div>  
 }
 
 export default SqlEditor;
