@@ -29,16 +29,6 @@ const DuckdbProvider = ({ children }: { children: React.ReactNode }) => {
     const [db, setDb] = useState<duckdb.AsyncDuckDB | null>(null)
     const [connection, setConnection] = useState<duckdb.AsyncDuckDBConnection | null>(null)
 
-    const ensureExtensionsLoaded = async () => {
-        try {
-            await connection?.query("INSTALL httpfs");
-            await connection?.query("LOAD httpfs");
-            console.log("Extensions loaded successfully.");
-        } catch (e: any) {
-            console.error("Error loading extensions:", e.message);
-        }
-    }
-
     const initDB = async () => {
 
         // Select a bundle based on browser checks
@@ -64,11 +54,6 @@ const DuckdbProvider = ({ children }: { children: React.ReactNode }) => {
         initDB();
     }, [])
 
-    useEffect(() => {
-        ensureExtensionsLoaded();
-    }, [connection])
-
-
     return <DuckdbContext.Provider value={{ db, connection }}>
         {children}
     </DuckdbContext.Provider>
@@ -79,7 +64,7 @@ const useDuckdb = () => {
 
     const context = React.useContext(DuckdbContext);
 
-    console.log("DuckDB Context:", context);
+
 
     const { db, connection } = context as DuckdbContextValue;
 

@@ -23,9 +23,10 @@ export const useTabStore = create<TabsStore>((set) =>({
     addTab: () =>set((state)=>{
         const id = crypto.randomUUID();
         return {
+            activeTabId: id,
             tabs: [
                 ...state.tabs,
-                
+                { id, title: `Query ${state.tabs.length + 1}`, sql: "" },
             ]
         }
     }),
@@ -35,6 +36,6 @@ export const useTabStore = create<TabsStore>((set) =>({
             activeTabId: id
         })
     },
-    updateSql: (id, sql) =>{},
-    closeTab: (id) =>{}
+    updateSql: (id, sql) => set(state => ({ tabs: state.tabs.map(tab => tab.id === id ? { ...tab, sql } : tab) })),
+    closeTab: (id) => set(state => ({ tabs: state.tabs.filter(tab => tab.id !== id), activeTabId: state.activeTabId === id ? state.tabs.find(tab => tab.id !== id)?.id ?? null : state.activeTabId }))
 }))

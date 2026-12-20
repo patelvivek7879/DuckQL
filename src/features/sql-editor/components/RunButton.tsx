@@ -7,7 +7,7 @@ interface RunButtonProps {
 
 const RunButton = ({ onClick }: RunButtonProps) => {
     return (
-        <Button variant="ghost" className="p-0" onClick={onClick}>
+        <Button aria-label="Run query" title="Run query (Cmd/Ctrl+Enter)" variant="ghost" className="p-0" onClick={onClick}>
             <PlayIcon />
         </Button>
     )

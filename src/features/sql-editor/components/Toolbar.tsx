@@ -9,7 +9,7 @@ interface ToolbarInterface {
     // fontSize: number
 }
 
-const Toolbar = ({ handleFormatButtonClick, runQuery, updateFontSize, fontSize }: ToolbarInterface) => {
+const Toolbar = ({ handleFormatButtonClick, runQuery }: ToolbarInterface) => {
     return <div className="flex justify-end items-center gap-2 px-4">
         
         <RunButton onClick={runQuery} />

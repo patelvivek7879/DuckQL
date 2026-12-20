@@ -24,3 +24,4 @@ dist-ssr
 *.sw?
 
 *.parquet
+!public/samples/orders.parquet

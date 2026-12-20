@@ -20,12 +20,12 @@ const SqlEditor = ({ language = 'sql', value = '', width = '100%', height: _heig
     const { theme: currentTheme } = useTheme();
     const {runQuery} = useDuckdb();
 
-    const [fontSize, setFontSize] = useState(14);
+    const [fontSize] = useState(14);
     const [result, setResult] = useState<any>(null);
     const handleEditorBeforeMount = (monaco: Monaco) => {
         // 1. Register custom autocompletions (IntelliSense)
         monaco.languages.registerCompletionItemProvider('sql', {
-            provideCompletionItems: (model: any, position: any) => {
+            provideCompletionItems: () => {
                 const suggestions = [
                     {
                         label: 'SELECT',
@@ -59,6 +59,7 @@ const SqlEditor = ({ language = 'sql', value = '', width = '100%', height: _heig
     // Triggered when the editor mounts to the DOM
     const handleEditorDidMount = (editor: any, monaco: Monaco) => {
         editorRef.current = editor;
+        void handleRunQuery();
         editor.addAction({
             id: 'duckql.run-query',
             label: 'Run SQL query',
