@@ -4,6 +4,7 @@ import mvp_worker from '@duckdb/duckdb-wasm/dist/duckdb-browser-mvp.worker.js?ur
 import duckdb_wasm_eh from '@duckdb/duckdb-wasm/dist/duckdb-eh.wasm?url';
 import eh_worker from '@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js?url';
 import React, { useEffect, useState } from 'react';
+import { toast } from "sonner"
 
 const MANUAL_BUNDLES: duckdb.DuckDBBundles = {
     mvp: {
@@ -18,7 +19,7 @@ const MANUAL_BUNDLES: duckdb.DuckDBBundles = {
 
 type DuckdbContextValue = {
     db: duckdb.AsyncDuckDB | null;
-    connection: Promise<duckdb.AsyncDuckDBConnection> | null;
+    connection: duckdb.AsyncDuckDBConnection | null;
 };
 
 const DuckdbContext = React.createContext<DuckdbContextValue | null>(null);
@@ -26,7 +27,7 @@ const DuckdbContext = React.createContext<DuckdbContextValue | null>(null);
 const DuckdbProvider = ({ children }: { children: React.ReactNode }) => {
 
     const [db, setDb] = useState<duckdb.AsyncDuckDB | null>(null)
-    const [connection, setConnection] = useState<Promise<duckdb.AsyncDuckDBConnection> | null>(null)
+    const [connection, setConnection] = useState<duckdb.AsyncDuckDBConnection | null>(null)
 
     const ensureExtensionsLoaded = async () => {
         try {
@@ -38,7 +39,6 @@ const DuckdbProvider = ({ children }: { children: React.ReactNode }) => {
         }
     }
 
-
     const initDB = async () => {
 
         // Select a bundle based on browser checks
@@ -49,10 +49,9 @@ const DuckdbProvider = ({ children }: { children: React.ReactNode }) => {
         const logger = new duckdb.ConsoleLogger();
         const db = new duckdb.AsyncDuckDB(logger, worker);
         await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
-        setDb(db)
-
+        setDb(db);
         try {
-            const conn = db?.connect();
+            const conn = await db?.connect();
             setConnection(conn ?? null)
         } catch (e: any) {
             console.error("Error initializing DuckDB:", e.message);
@@ -84,48 +83,54 @@ const useDuckdb = () => {
 
     const { db, connection } = context as DuckdbContextValue;
 
-    const runQuery = (query: string) => {
+    const runQuery = async (query: string) => {
 
         if (!context || !connection) {
             console.error("DuckDB connection is not available.");
             return;
         }
 
-        connection.then((conn: duckdb.AsyncDuckDBConnection) => {
-            conn.query(query).then((result: any) => {
-                result.toArray()?.map((row: any) => console.log(JSON.stringify(row)));
-            }).catch((err: any) => {
-                console.error("Error running query:", err);
-            });
-        }).catch((err: any) => {
-            console.error("Error getting connection:", err);
-        });
+        try {
+
+            const result = await connection?.query(query);
+            return result?.toArray();
+
+        } catch (err: any) {
+            console.error("Error running query:", err);
+            toast((err as any)?.message)
+            return [];
+        }
     }
 
-    const getSchema = (query: string) => {
+    const getSchema = async (query: string) => {
         if (!context || !connection) {
             console.error("DuckDB connection is not available.");
             return;
         }
+        const result = await connection?.query(query);
 
-        connection.then((conn: duckdb.AsyncDuckDBConnection) => {
-            conn.query(query).then((result: any) => {
+        const fileName = Object.values(result?.toArray()?.[0])?.[0]
+        const viewName = (fileName as string)?.split(".")?.[0];
+        try {
+            connection.query(`CREATE OR REPLACE VIEW '${viewName}' AS select * from '${fileName}'`);
+        } catch (e) {
+            toast((e as any)?.message)
+        }
 
-                result.toArray()?.map((row: any)=>console.log(Object.entries(row)))
-
-            }).catch((err: any) => {
-                console.error("Error running query:", err);
-            });
-        }).catch((err: any) => {
-            console.error("Error getting connection:", err);
-        });
+        const columns = result.toArray()?.map((row: any) => {
+            return {
+                column_name: row['path_in_schema'],
+                type: row['type']
+            }
+        })
+        return { columns, view: viewName };
     }
 
 
     return {
         getSchema,
         runQuery,
-        db
+        db,
     }
 }
 

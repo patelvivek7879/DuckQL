@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { format } from 'sql-formatter';
 import Toolbar from './Toolbar';
 import { useTheme } from '../../../providers/ThemeProvider';
+import { useDuckdb } from '../../../providers/DuckdbProvider';
 
 interface SQLEditorInterface {
     language: 'sql',
@@ -14,8 +15,9 @@ interface SQLEditorInterface {
 
 const SqlEditor = ({ language = 'sql', value = '', width = '100%', height = '100%' }: SQLEditorInterface) => {
 
-    const editorRef = useRef(null);
+    const editorRef = useRef<any>(null);
     const { theme: currentTheme } = useTheme();
+    const {runQuery} = useDuckdb();
 
     const [fontSize, setFontSize] = useState(14);
 
@@ -60,12 +62,13 @@ const SqlEditor = ({ language = 'sql', value = '', width = '100%', height = '100
 
     const handleFormatButtonClick = () => {
         if (editorRef.current) {
-            editorRef.current?.getAction('editor.action.formatDocument').run();
+            (editorRef.current as any)?.getAction('editor.action.formatDocument').run();
         }
     }
 
-    const handleRunQuery = () => {
-        console.log("Query:", editorRef.current?.getValue());
+    const handleRunQuery = async () => {
+        const query = (editorRef.current as any)?.getValue()
+        const result = await runQuery(query as string)
     };
 
 
@@ -73,8 +76,6 @@ const SqlEditor = ({ language = 'sql', value = '', width = '100%', height = '100
         <Toolbar 
           handleFormatButtonClick={handleFormatButtonClick} 
           runQuery={handleRunQuery} 
-          updateFontSize={(newSize: number) => setFontSize(newSize)}
-          fontSize={fontSize}
         />
         <MonacoEditor
             language={language}

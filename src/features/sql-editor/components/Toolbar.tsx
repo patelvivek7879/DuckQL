@@ -1,12 +1,12 @@
 import RunButton from "./RunButton";
 import FormatButton from "./FormatButton";
-import EditorFontSizeButtons from "./EditorFontSizeButtons";
+// import EditorFontSizeButtons from "./EditorFontSizeButtons";
 
 interface ToolbarInterface {
     handleFormatButtonClick: () => void
     runQuery: () => void
-    updateFontSize: (newSize: number) => void
-    fontSize: number
+    // updateFontSize: (newSize: number) => void
+    // fontSize: number
 }
 
 const Toolbar = ({ handleFormatButtonClick, runQuery, updateFontSize, fontSize }: ToolbarInterface) => {
@@ -14,7 +14,7 @@ const Toolbar = ({ handleFormatButtonClick, runQuery, updateFontSize, fontSize }
         
         <RunButton onClick={runQuery} />
         <FormatButton onClickFn={handleFormatButtonClick} />
-        <EditorFontSizeButtons fontSize={fontSize} updateFontSize={updateFontSize}/>
+        {/* <EditorFontSizeButtons fontSize={fontSize} updateFontSize={updateFontSize}/> */}
     </div>
 }
 
