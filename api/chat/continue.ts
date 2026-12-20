@@ -1,6 +1,5 @@
 // api/chat/continue.ts
-// import { ContinueRequest, buildMessages, streamGemini } from '../../server/agent-core.js';
-import { ContinueRequest, buildMessages, streamGemini } from '../../server/agent-core';
+import { ContinueRequest, buildMessages, streamGemini } from '../_lib/agent-core.ts';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
