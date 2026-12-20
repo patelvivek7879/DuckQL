@@ -2,6 +2,20 @@
 
 Explore Parquet files with SQL directly in your browser. DuckQL removes the setup step between receiving a data file and answering a question: open a file, inspect its schema, and query it without running a database server.
 
+## Screenshots
+
+### Landing page
+
+Upload a local Parquet file or open the bundled sample.
+
+![DuckQL landing page with Parquet upload and sample dataset option](docs/screenshots/landing.png)
+
+### SQL explorer
+
+The sample dataset loaded in Brave, with six schema columns and 100 query results.
+
+![DuckQL explorer showing the sample schema, SQL editor, and query results](docs/screenshots/explorer.png)
+
 ## Try it
 
 Requires Node.js 22.12+ (or a newer supported LTS) and npm.
@@ -80,11 +94,10 @@ For a browser smoke test: load the sample; run the literal query and confirm `1`
 - Files and complete query results are held in browser memory. Use `LIMIT` with large datasets; row virtualization reduces rendering work, not query memory usage.
 - The first visit downloads the DuckDB WASM runtime. There is no offline service worker.
 - Static hosting must rewrite `/explore` requests to `index.html`.
-- Browser interaction verification and an actual explorer screenshot remain pending: the browser automation host was unavailable during this implementation. No mock screenshot is presented as a working capture.
+- The landing page and sample query results were verified visually in Brave. Full browser regression coverage and a live Gemini round trip remain pending.
 
 ## Roadmap
 
-- Capture and add a verified explorer screenshot.
 - Add automated browser coverage for uploads, replacement, shortcuts, and fullscreen.
 - Add saved queries and functional query tabs.
 - Add CSV export and richer query status/error presentation.
